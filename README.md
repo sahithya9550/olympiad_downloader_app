@@ -1,14 +1,41 @@
+<div align="center">
+
 # Olympiad Bulk Downloader
 
-A local Streamlit app that organizes Olympiad question-paper and solution links from Excel workbooks into a downloadable ZIP.
+**Turn links in an Excel workbook into an organized archive and download report.**
 
-## How it works
+<img alt="Python" src="https://img.shields.io/badge/Python-1d4ed8">
+<img alt="Streamlit" src="https://img.shields.io/badge/Streamlit-0f766e">
+<img alt="OpenPyXL" src="https://img.shields.io/badge/OpenPyXL-334155">
+<img alt="Pandas" src="https://img.shields.io/badge/Pandas-5b21b6">
 
-1. Upload an Excel workbook with URL or hyperlink cells. For example, use one sheet per subject and include columns such as **Exam**, **Year**, **Question Paper URL**, and **Solution URL**.
-2. Review the detected links and filter by subject, exam, or file type.
-3. Download the selected files and an Excel report. Optionally merge PDFs or extract their text.
+[Open live demo](https://sahithya-olympiad-downloader.onrender.com/) · [Try the workflow](#try-the-workflow) · [Architecture](#architecture) · [Quick start](#quick-start)
 
-## Run locally
+</div>
+
+![Olympiad Bulk Downloader showing subject filters and sample workbook files](docs/demo.webp)
+
+## Try the workflow
+
+1. Open the demo and download the sample workbook if you want to see its structure.
+2. Select **Mathematics**, **Physics**, or both.
+3. Download the organized ZIP and open its Excel report.
+
+The hosted demo uses bundled sample files. The local tool also supports workbook uploads, HTTP downloads, PDF merging, and PDF text extraction for files you have permission to use.
+
+## Architecture
+
+```mermaid
+flowchart TD
+    A["Read workbook sheets and hyperlinks"] --> B["Extract and classify file links"]
+    B --> C["Filter subjects and file types"]
+    C --> D["Collect the selected files"]
+    D --> E["Export a ZIP and Excel report"]
+```
+
+## Quick start
+
+From a checkout of this repository, run:
 
 ```bash
 python -m venv .venv
@@ -17,4 +44,12 @@ python -m pip install -r requirements.txt
 streamlit run app.py
 ```
 
-The app fetches links from uploaded workbooks. Use trusted workbooks and material you have permission to download.
+Use `streamlit run demo.py` to run the hosted walkthrough locally. For the full local app, use workbooks from trusted sources.
+
+## Project structure
+
+| Path | Purpose |
+| --- | --- |
+| [app.py](app.py) | Workbook parsing, filters, download processing, and ZIP output |
+| [demo.py](demo.py) | Hosted walkthrough using bundled samples |
+| [requirements.txt](requirements.txt) | Python dependencies |
