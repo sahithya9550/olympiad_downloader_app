@@ -2,7 +2,7 @@
 
 # Olympiad Bulk Downloader
 
-**Turn links in an Excel workbook into an organized archive and download report.**
+**Bundle uploaded files, collect approved exam PDFs, and unpack ZIPs in one workspace.**
 
 <img alt="Python" src="https://img.shields.io/badge/Python-1d4ed8">
 <img alt="Streamlit" src="https://img.shields.io/badge/Streamlit-0f766e">
@@ -13,7 +13,7 @@
 
 </div>
 
-![Olympiad Bulk Downloader showing subject filters and sample workbook files](docs/demo.webp)
+![Olympiad Bulk Downloader showing the separate bulk and ZIP-extraction tabs](docs/demo.webp)
 
 ## Upload and download workflows
 
