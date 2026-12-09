@@ -25,6 +25,8 @@
 
 The hosted demo uses bundled sample files. The local tool also supports workbook uploads, HTTP downloads, PDF merging, and PDF text extraction for files you have permission to use.
 
+![Archive Inspector showing the file inventory and fingerprint of a sample ZIP](docs/archive-inspector.webp)
+
 ## Architecture
 
 ```mermaid
