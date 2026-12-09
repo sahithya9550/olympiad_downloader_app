@@ -55,7 +55,10 @@ def bulk_download():
     uploads = st.file_uploader("Drop files here", accept_multiple_files=True, key="bundle_files")
     workbook = st.file_uploader("Optional workbook of PDF links", type=["xlsx"], key="bundle_workbook")
     st.caption("Up to 100 files and 32 MB. Workbook downloads support " + ", ".join(sorted(OFFICIAL_HOSTS)) + ".")
-    if st.button("Prepare bulk download", type="primary"):
+    ready = bool(uploads or workbook)
+    if ready:
+        st.caption(f"Ready to package: {len(uploads)} uploaded files" + (" plus workbook" if workbook else ""))
+    if st.button("Prepare bulk download", type="primary", disabled=not ready):
         st.session_state.pop("bulk_result", None)
         try:
             total = sum(item.size for item in uploads) + (workbook.size if workbook else 0)
@@ -90,7 +93,8 @@ def bulk_download():
         for issue in failures:
             st.warning(issue)
         if archive:
-            st.download_button(f"Download {count} files together", archive, "bulk-download.zip", "application/zip")
+            label = "Download file package" if count == 1 else f"Download {count} files together"
+            st.download_button(label, archive, "bulk-download.zip", "application/zip")
         else:
             st.info("Add files or an approved workbook to prepare a download.")
 
@@ -105,7 +109,9 @@ def unzip_files():
     st.subheader("Extract ZIP files")
     st.write("Drop one or more ZIPs to unpack their files in one step. Download files individually or as one combined archive.")
     uploads = st.file_uploader("Drop ZIP files here", type=["zip"], accept_multiple_files=True, key="extract_files")
-    if st.button("Extract ZIP files", type="primary"):
+    if uploads:
+        st.caption(f"ZIP files ready to extract: {len(uploads)}")
+    if st.button("Extract ZIP files", type="primary", disabled=not uploads):
         st.session_state.pop("extracted_result", None)
         try:
             if len(uploads) > 10 or sum(item.size for item in uploads) > MAX_TOTAL:
@@ -134,7 +140,7 @@ def main():
     if st.query_params.get("tool") == "archive-inspector":
         archive_inspector()
         return
-    st.markdown('<section class="pf-hero"><div><strong>Olympiad Bulk Downloader</strong><h1>From workbook to archive</h1><p>Filter sample papers by subject, then download a tidy ZIP with its report.</p></div><span class="pf-art archive" aria-hidden="true"></span></section>', unsafe_allow_html=True)
+    st.markdown('<section class="pf-hero"><div><strong>Olympiad Bulk Downloader</strong><h1>Package files or unpack ZIPs</h1><p>Drop your files to download a batch, or extract several ZIP archives at once.</p></div><span class="pf-art archive" aria-hidden="true"></span></section>', unsafe_allow_html=True)
     bulk, unzip, sample = st.tabs(["Bulk download", "Extract ZIPs", "Sample workbook"])
     with bulk:
         bulk_download()
