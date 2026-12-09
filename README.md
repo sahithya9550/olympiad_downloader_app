@@ -17,6 +17,8 @@
 
 ## Try the workflow
 
+[Archive Inspector](https://sahithya-olympiad-downloader.onrender.com/?tool=archive-inspector) is a companion utility. It lists file paths and sizes and calculates a SHA-256 fingerprint without extracting the ZIP.
+
 1. Open the demo and download the sample workbook if you want to see its structure.
 2. Select **Mathematics**, **Physics**, or both.
 3. Download the organized ZIP and open its Excel report.
