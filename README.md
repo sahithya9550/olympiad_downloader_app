@@ -1,27 +1,20 @@
-# Olympiad Smart Bulk Downloader
+# Olympiad Bulk Downloader
 
-A simple Streamlit application to bulk download Olympiad question papers and solution PDFs from an Excel file.
+A local Streamlit app that organizes Olympiad question-paper and solution links from Excel workbooks into a downloadable ZIP.
 
-This app allows users to upload an Excel file containing multiple subject sheets and URLs, select the required subjects, exams, and file types, then download all selected files in one organized ZIP file.
+## How it works
 
-## Features
+1. Upload an Excel workbook with URL or hyperlink cells. For example, use one sheet per subject and include columns such as **Exam**, **Year**, **Question Paper URL**, and **Solution URL**.
+2. Review the detected links and filter by subject, exam, or file type.
+3. Download the selected files and an Excel report. Optionally merge PDFs or extract their text.
 
-- Upload Excel file with question paper and solution URLs
-- Automatically detect URLs from multiple sheets
-- Supports subject-wise filtering
-- Supports exam-wise filtering
-- Supports question paper and solution filtering
-- Downloads all selected files in one ZIP
-- Organizes downloaded files by subject and exam
-- Generates a download report in Excel format
-- Optional merged PDF creation by subject
-- Optional PDF text extraction
+## Run locally
 
-## Supported Input File Format
+```bash
+python -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+streamlit run app.py
+```
 
-The app works best with Excel files containing subject sheets such as:
-
-```text
-CHEMISTRY
-PHYSICS
-MATHEMATICS
+The app fetches links from uploaded workbooks. Use trusted workbooks and material you have permission to download.
