@@ -1,3 +1,5 @@
+from pathlib import Path
+
 from io import BytesIO
 
 import streamlit as st
@@ -26,32 +28,41 @@ def workbook_bytes():
 
 def main():
     st.set_page_config(page_title="Olympiad Bulk Downloader", layout="wide")
-    st.title("Olympiad Bulk Downloader")
-    st.write("Inspect links in a sample workbook, filter by subject, and download an organized ZIP.")
+    stylesheet = Path(__file__).with_name("portfolio.css").read_text()
+    st.markdown(f"<style>{stylesheet}</style>", unsafe_allow_html=True)
+    st.markdown('<section class="pf-hero"><div><strong>Olympiad Bulk Downloader</strong><h1>From workbook to archive</h1><p>Filter sample papers by subject, then download a tidy ZIP with its report.</p></div><span class="pf-art archive" aria-hidden="true"></span></section>', unsafe_allow_html=True)
     st.caption("This demo packages bundled practice files. It makes no requests to workbook URLs.")
     workbook = workbook_bytes()
-    st.download_button("Download sample workbook", workbook, "practice.xlsx")
     table, _ = build_download_table(workbook, "practice.xlsx")
     subjects = sorted(table["Subject / Category"].unique())
-    selected = st.multiselect("Subjects", subjects, default=subjects)
-    filtered = table[table["Subject / Category"].isin(selected)]
-    st.dataframe(filtered, hide_index=True)
-    if filtered.empty:
-        st.info("Choose a subject to build your archive.")
-        return
-
-    records = [
-        {
-            **row,
-            "Status": "Success",
-            "Filename": row["URL"].rsplit("/", 1)[-1],
-            "Content": SAMPLES[row["URL"]],
-            "Content Type": "text/plain",
-            "Error": "",
-        }
-        for row in filtered.to_dict("records")
-    ]
-    st.download_button("Download organized ZIP", create_zip(records), "practice-files.zip", "application/zip")
+    controls, preview = st.columns([1, 2], gap="large")
+    with controls:
+        with st.container(border=True):
+            st.subheader("Archive options")
+            st.download_button("Download sample workbook", workbook, "practice.xlsx")
+            selected = st.multiselect("Subjects", subjects, default=subjects)
+            filtered = table[table["Subject / Category"].isin(selected)]
+            if filtered.empty:
+                st.info("Choose a subject to build your archive.")
+            else:
+                records = [
+                    {
+                        **row,
+                        "Status": "Success",
+                        "Filename": row["URL"].rsplit("/", 1)[-1],
+                        "Content": SAMPLES[row["URL"]],
+                        "Content Type": "text/plain",
+                        "Error": "",
+                    }
+                    for row in filtered.to_dict("records")
+                ]
+                st.download_button(
+                    "Download organized ZIP", create_zip(records),
+                    "practice-files.zip", "application/zip", type="primary",
+                )
+    with preview:
+        st.subheader("Archive preview")
+        st.dataframe(filtered[["Subject / Category", "Title / Source", "File Type", "URL"]], hide_index=True)
 
 
 if __name__ == "__main__":

@@ -1,0 +1,115 @@
+:root {
+  --portfolio-bg: #fbf6eb;
+  --portfolio-ink: #382518;
+  --portfolio-muted: #67513d;
+  --portfolio-surface: #fffdf8;
+  --portfolio-border: #dfcdb2;
+  --portfolio-accent: #8f3f20;
+}
+.stApp {
+  background: var(--portfolio-bg);
+  color: var(--portfolio-ink);
+}
+[data-testid="stHeader"] { background: var(--portfolio-bg); }
+[data-testid="stSidebar"] {
+  background: var(--portfolio-surface) !important;
+  border-right: 1px solid var(--portfolio-border) !important;
+}
+[data-testid="stAppViewContainer"] :is(h1,h2,h3,h4,label,p,summary),
+[data-testid="stMarkdownContainer"] :is(h1,h2,h3,h4,p),
+[data-testid="stMetric"] { color: var(--portfolio-ink); }
+[data-testid="stCaptionContainer"] p { color: var(--portfolio-muted); }
+[data-testid="stAppViewContainer"] .block-container { max-width: 78rem; padding-top: 3.75rem; }
+[data-testid="stMetric"], [data-testid="stForm"], [data-testid="stExpander"] details {
+  background: var(--portfolio-surface);
+  color: var(--portfolio-ink);
+  border: 1px solid var(--portfolio-border);
+  border-radius: 18px;
+}
+[data-testid="stMetric"] { padding: .9rem 1rem; }
+[data-testid="stForm"] { padding: 1.2rem; }
+[data-testid="stExpander"] details :is(p,summary),
+[data-testid="stMetric"] [data-testid="stMetricValue"] { color: var(--portfolio-ink); }
+[data-testid="stAppViewContainer"] :is(button,input,summary):focus-visible {
+  outline: 3px solid var(--portfolio-accent); outline-offset: 3px;
+}
+[data-testid="stButton"] button,
+[data-testid="stDownloadButton"] button {
+  border-color: var(--portfolio-border);
+  transition: transform 160ms ease, box-shadow 160ms ease;
+}
+[data-testid="stButton"] button:hover,
+[data-testid="stDownloadButton"] button:hover {
+  transform: translateY(-2px); box-shadow: 0 5px 15px #0002;
+}
+.pf-hero {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: center;
+  min-height: 13rem;
+  margin: .35rem 0 1.2rem;
+  padding: clamp(1.4rem,4vw,3.2rem);
+  border: 1px solid var(--portfolio-border);
+  border-radius: 30px;
+  overflow: hidden;
+  background: radial-gradient(ellipse at 80% 50%,#efc079,transparent 54%),linear-gradient(122deg,#fdf2dd,#f4e2c5);
+}
+.pf-hero div { position: relative; z-index: 1; max-width: 38rem; }
+.pf-hero strong {
+  display: block;
+  color: var(--portfolio-accent);
+  font: 700 .8rem/1.1 ui-monospace, monospace;
+  text-transform: uppercase;
+  letter-spacing: .095em;
+}
+.pf-hero h1 {
+  margin: .5rem 0;
+  max-width: 23ch;
+  padding: 0;
+  font: 780 clamp(2.15rem,4.6vw,3.8rem)/1.02 system-ui,sans-serif;
+  letter-spacing: -.065em;
+  color: var(--portfolio-ink);
+  text-wrap: balance;
+}
+.pf-hero p { color: var(--portfolio-muted); font-size: 1rem; line-height: 1.55; }
+.pf-art {
+  position: absolute;
+  z-index: 0;
+  inset: 50% clamp(1.3rem,8vw,8rem) auto auto;
+  display: block;
+  width: min(18vw,185px);
+  aspect-ratio: 1;
+  opacity: .82;
+  background: repeating-linear-gradient(135deg,#f6ca7e 0 12px,#a8552e 13px 14px,#f6ca7e 15px 25px);
+  transform: translateY(-50%) rotate(-12deg);
+  border: 1px solid var(--portfolio-border);
+  border-radius: 22%;
+}
+.pf-art.radar { border-radius: 50%; transform: translateY(-50%); }
+.pf-art.folio { border-radius: 14% 38% 14% 14%; box-shadow: 15px 14px 0 #21887033,30px 28px 0 #2188701c; }
+.pf-art.archive { border-radius: 14%; box-shadow: 10px 12px 0 #8f3f2044,20px 24px 0 #8f3f2022; }
+.pf-art.orbit { border-radius: 44%; transform: translateY(-50%) rotate(22deg) scale(1.12); }
+.pf-art.blueprint { border-radius: 13%; transform: translateY(-50%) rotate(12deg); box-shadow: 15px 16px 0 #2f49a521; }
+@media (max-width: 850px) { .pf-art { opacity: .18; inset-inline-end: 1rem; width: 140px; } }
+@media (max-width: 520px) {
+  [data-testid="stAppViewContainer"] .block-container { padding-top: 3.4rem; }
+  .pf-hero { border-radius: 21px; min-height: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-testid="stButton"] button, [data-testid="stDownloadButton"] button { transition: none; }
+  [data-testid="stButton"] button:hover, [data-testid="stDownloadButton"] button:hover { transform: none; }
+}
+
+[data-testid="stAppViewContainer"] [data-testid="stBaseButton-secondary"],
+[data-testid="stAppViewContainer"] [data-testid="stBaseButton-secondaryFormSubmit"],
+[data-testid="stAppViewContainer"] [data-testid="stBaseButton-secondary"]:hover,
+[data-testid="stAppViewContainer"] [data-testid="stBaseButton-secondaryFormSubmit"]:hover {
+  background: var(--portfolio-surface); color: var(--portfolio-ink); border-color: var(--portfolio-border);
+}
+[data-testid="stAppViewContainer"] [data-testid="stBaseButton-primary"],
+[data-testid="stAppViewContainer"] [data-testid="stBaseButton-primaryFormSubmit"],
+[data-testid="stAppViewContainer"] [data-baseweb="tag"] {
+  background: var(--portfolio-accent); color: #fff; border-color: var(--portfolio-accent);
+}
+[data-testid="stAppViewContainer"] button p { color: inherit; }
