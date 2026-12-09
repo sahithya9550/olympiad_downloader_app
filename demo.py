@@ -1,13 +1,15 @@
 from pathlib import Path
 
 from io import BytesIO
-from zipfile import BadZipFile
+from zipfile import BadZipFile, ZipFile
 
 import streamlit as st
 from openpyxl import Workbook
 
 from app import build_download_table, create_zip
 from archive_inspector import inspect_zip
+from bulk_files import MAX_FILES, MAX_TOTAL, OFFICIAL_HOSTS, bundle, download_official_pdf, extract
+import requests
 
 SAMPLES = {
     "https://example.com/math-paper.txt": b"Practice question: Find the sum of the first five positive integers.\n",
@@ -47,6 +49,84 @@ def archive_inspector():
         st.dataframe(report["files"], hide_index=True, width="stretch")
 
 
+def bulk_download():
+    st.subheader("Bulk download")
+    st.write("Drop multiple files to package them together, or add a workbook containing official PDF links.")
+    uploads = st.file_uploader("Drop files here", accept_multiple_files=True, key="bundle_files")
+    workbook = st.file_uploader("Optional workbook of PDF links", type=["xlsx"], key="bundle_workbook")
+    st.caption("Up to 100 files and 32 MB. Workbook downloads support " + ", ".join(sorted(OFFICIAL_HOSTS)) + ".")
+    if st.button("Prepare bulk download", type="primary"):
+        st.session_state.pop("bulk_result", None)
+        try:
+            total = sum(item.size for item in uploads) + (workbook.size if workbook else 0)
+            if total > MAX_TOTAL or len(uploads) > MAX_FILES:
+                raise ValueError("Reduce the batch to 100 files and 32 MB.")
+            files = [(upload.name, upload.getvalue()) for upload in uploads]
+            failures = []
+            if workbook:
+                with ZipFile(BytesIO(workbook.getvalue())) as book:
+                    entries = book.infolist()
+                    if len(entries) > 200 or sum(entry.file_size for entry in entries) > MAX_TOTAL:
+                        raise ValueError("The workbook expands beyond the allowed size.")
+                records, _ = build_download_table(workbook.getvalue(), workbook.name)
+                urls = unique_urls(records)
+                if len(urls) > 5:
+                    raise ValueError("Use up to five workbook URLs per batch.")
+                if not urls:
+                    failures.append("No PDF links were detected in the workbook.")
+                total = sum(len(payload) for _, payload in files)
+                for url in urls:
+                    try:
+                        name, payload = download_official_pdf(url, MAX_TOTAL - total)
+                        files.append((name, payload))
+                        total += len(payload)
+                    except (ValueError, requests.RequestException) as error:
+                        failures.append(str(error))
+            st.session_state.bulk_result = (bundle(files) if files else None, len(files), failures)
+        except (OSError, ValueError, BadZipFile) as error:
+            st.error(str(error))
+    if "bulk_result" in st.session_state:
+        archive, count, failures = st.session_state.bulk_result
+        for issue in failures:
+            st.warning(issue)
+        if archive:
+            st.download_button(f"Download {count} files together", archive, "bulk-download.zip", "application/zip")
+        else:
+            st.info("Add files or an approved workbook to prepare a download.")
+
+
+def unique_urls(records):
+    if records.empty:
+        return []
+    return list(dict.fromkeys(records["URL"]))
+
+
+def unzip_files():
+    st.subheader("Extract ZIP files")
+    st.write("Drop one or more ZIPs to unpack their files in one step. Download files individually or as one combined archive.")
+    uploads = st.file_uploader("Drop ZIP files here", type=["zip"], accept_multiple_files=True, key="extract_files")
+    if st.button("Extract ZIP files", type="primary"):
+        st.session_state.pop("extracted_result", None)
+        try:
+            if len(uploads) > 10 or sum(item.size for item in uploads) > MAX_TOTAL:
+                raise ValueError("Use up to ten ZIP files and 32 MB per batch.")
+            if not uploads:
+                raise ValueError("Drop a ZIP file first.")
+            files = extract([(item.name, item.getvalue()) for item in uploads])
+            st.session_state.extracted_result = (files, bundle(files))
+        except (ValueError, BadZipFile, OSError, NotImplementedError, RuntimeError) as error:
+            st.error(f"Could not extract the batch. {error}")
+    if "extracted_result" in st.session_state:
+        files, archive = st.session_state.extracted_result
+        if not files:
+            st.info("The selected ZIPs have no files.")
+            return
+        st.download_button("Download all extracted files", archive, "extracted-files.zip", "application/zip")
+        with st.expander(f"Download individual files ({len(files)})"):
+            for index, (name, payload) in enumerate(files):
+                st.download_button(name, payload, name.rsplit("/", 1)[-1], key=f"extracted-{index}")
+
+
 def main():
     st.set_page_config(page_title="Olympiad Bulk Downloader", layout="wide")
     stylesheet = Path(__file__).with_name("portfolio.css").read_text()
@@ -55,7 +135,17 @@ def main():
         archive_inspector()
         return
     st.markdown('<section class="pf-hero"><div><strong>Olympiad Bulk Downloader</strong><h1>From workbook to archive</h1><p>Filter sample papers by subject, then download a tidy ZIP with its report.</p></div><span class="pf-art archive" aria-hidden="true"></span></section>', unsafe_allow_html=True)
-    st.caption("This demo packages bundled practice files. It makes no requests to workbook URLs.")
+    bulk, unzip, sample = st.tabs(["Bulk download", "Extract ZIPs", "Sample workbook"])
+    with bulk:
+        bulk_download()
+    with unzip:
+        unzip_files()
+    with sample:
+        sample_workbook()
+
+
+def sample_workbook():
+    st.caption("The sample packages bundled practice files and makes no network requests.")
     st.link_button("Open Archive Inspector", "?tool=archive-inspector")
     workbook = workbook_bytes()
     table, _ = build_download_table(workbook, "practice.xlsx")

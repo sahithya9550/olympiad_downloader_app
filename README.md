@@ -15,6 +15,17 @@
 
 ![Olympiad Bulk Downloader showing subject filters and sample workbook files](docs/demo.webp)
 
+## Upload and download workflows
+
+| Workflow | What to do |
+| --- | --- |
+| Bulk download | Drop multiple files and download one batch archive. Optionally upload an Excel workbook with up to five direct PDFs from approved JEE/NTA websites. |
+| Extract ZIPs | Drop one or more ZIPs. Unpack the batch, then download individual files or one combined archive. |
+| Sample workbook | Explore the preloaded materials and see how the archive is organized. |
+
+Processing has a 100-file, 32 MB limit. Extraction preserves relative paths and rejects unsafe archive entries. Workbook PDF requests reject redirects and unapproved hosts.
+
+
 ## Try the workflow
 
 [Archive Inspector](https://sahithya-olympiad-downloader.onrender.com/?tool=archive-inspector) is a companion utility. It lists file paths and sizes and calculates a SHA-256 fingerprint without extracting the ZIP.

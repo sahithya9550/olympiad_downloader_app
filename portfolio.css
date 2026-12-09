@@ -113,3 +113,11 @@
   background: var(--portfolio-accent); color: #fff; border-color: var(--portfolio-accent);
 }
 [data-testid="stAppViewContainer"] button p { color: inherit; }
+
+[data-testid="stFileUploaderDropzone"] {
+  border: 1px dashed #a36a3b;
+  border-radius: 18px;
+  background: radial-gradient(ellipse at 92% 0%, #f1d69d80, transparent 45%), #fffdf5;
+}
+[data-testid="stTabs"] [role="tablist"] { gap: clamp(.35rem, 3vw, 1.4rem); }
+[data-testid="stTabs"] [role="tab"] { font-weight: 720; }
